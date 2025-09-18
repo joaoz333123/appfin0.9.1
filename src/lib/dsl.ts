@@ -5,7 +5,7 @@ import type {
   KpiWidget,
   MarkdownWidget,
   PersonaId,
-  RegisterToolCall,
+  RegisterToolCallPayload,
   TableWidget,
   ToolBlueprint,
   WorkspaceTab,
@@ -248,7 +248,7 @@ function parseBlueprint(raw: unknown, tabId: string, fallbackName: string): Tool
   };
 }
 
-export function normalizeToolCall(input: unknown): RegisterToolCall | undefined {
+export function normalizeToolCall(input: unknown): RegisterToolCallPayload | undefined {
   const args = toObject(input);
   if (!args) {
     return undefined;
