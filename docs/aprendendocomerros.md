@@ -64,3 +64,21 @@
 - tentativa-4: reinstalar `@google/genai` publicado + adicionar `@types/node` e `types` nos tsconfig -> `npm run lint` e `npm run build` passam (OK)
 - next: monitorar upgrades do SDK e avisos de tipagem em novos builds
 
+
+## 2025-09-19 – localizar sdk-samples via find
+- tentativa-1: `find . -path '*sdk-samples*' -maxdepth 3 -type f -name '*.ts'` -> warning de ordem do -maxdepth e sem resultados (NOK)
+- tentativa-2: `find . -maxdepth 4 -path '*sdk-samples*' -type f -name '*.ts'` -> sem warnings; caminho inexistente confirmado (OK)
+
+## 2025-09-19 – listar functionCalls sem estourar limite
+- tentativa-1: `rg "functionCalls" -n` -> HTML gigante gerou linha >4096 e encerrou sessao (NOK)
+- tentativa-2: `python - <<'PY' ...` sem cd para repo -> FileNotFoundError (NOK)
+- tentativa-3: `rg "functionCalls" docs/reference/codegen_instructions.md docs/reference/js-genai-readme.md` -> listagem controlada (OK)
+
+## 2025-09-19 – prefer-const pendente em tool calls
+- tentativa-1: `npm run lint` -> erro prefer-const em variável pending (NOK)
+- tentativa-2: ajustar `pending` para const -> lint ok (OK)
+
+## 2025-09-19 – functionResponse sem role dedicado
+- tentativa-1: `npm run build` -> TS2353 ao enviar role em PartListUnion (NOK)
+- tentativa-2: ajustar payload `message` para array -> TS2322 response null/obj (NOK)
+- tentativa-3: normalizar payload para Record<string, unknown> -> build ok (OK)

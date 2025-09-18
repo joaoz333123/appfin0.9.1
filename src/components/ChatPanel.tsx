@@ -3,7 +3,7 @@ import {MessageComposer} from "./MessageComposer";
 import {MessageList} from "./MessageList";
 import {useAppState} from "../state/appState";
 import {ApiError} from "@google/genai";
-import type {AppStateSnapshot, ChatAttachment, ChatMessage} from "../types";
+import type {AppStateSnapshot, ChatAttachment, ChatMessage, RegisterToolCall} from "../types";
 import {AppFinAI} from "../lib/ai";
 
 const ERROR_LABELS: Record<string | number, string> = {
@@ -101,6 +101,7 @@ export function ChatPanel({ai}: ChatPanelProps) {
     const uploaderState = attachments.map(attachment => ({...attachment}));
 
     try {
+      const executedToolCalls: RegisterToolCall[] = [];
       const result = await ai.sendMessage({
         text: trimmed,
         files: pendingFiles.map(item => ({file: item.file, attachmentId: item.id})),
@@ -122,14 +123,28 @@ export function ChatPanel({ai}: ChatPanelProps) {
             payload: {id: messageId, patch: {attachments: next}},
           });
         },
+        onToolCall: async call => {
+          executedToolCalls.push(call);
+          dispatch({type: "addTab", payload: call.tab});
+          if (call.blueprint) {
+            dispatch({type: "addBlueprint", payload: call.blueprint});
+          }
+          const appliedAt = new Date().toISOString();
+          return {
+            response: {
+              status: "success",
+              appliedAt,
+              tabId: call.tab.id,
+              tab: call.tab,
+              blueprintId: call.blueprint?.id ?? null,
+              blueprint: call.blueprint ?? null,
+            },
+          };
+        },
       });
 
       const textParts = result.text?.trim() ?? "";
-      const toolCalls = result.toolCalls ?? [];
-
-      const normalizedInput = trimmed.toLowerCase();
-      const wantsToolCall = /(cria|criar|nova aba|novo painel|adiciona|adicionar|blueprint|workflow)/.test(normalizedInput);
-      const actionableToolCalls = wantsToolCall ? toolCalls : [];
+      const toolCalls = (result.toolCalls ?? executedToolCalls).map(call => call);
 
 
       if (textParts) {
@@ -145,11 +160,10 @@ export function ChatPanel({ai}: ChatPanelProps) {
       }
 
       if (!textParts && toolCalls.length > 0) {
-        const summarySource = actionableToolCalls.length ? actionableToolCalls : toolCalls;
-        const summaries = summarySource
+        const summaries = toolCalls
           .map(call => {
             const descriptors: string[] = [];
-            if (call.tab?.title && actionableToolCalls.length) {
+            if (call.tab?.title) {
               descriptors.push(`Aba "${call.tab.title}".`);
             }
             const detail = call.tab?.description ?? call.blueprint?.summary;
@@ -172,12 +186,7 @@ export function ChatPanel({ai}: ChatPanelProps) {
           });
         }
       }
-      for (const call of actionableToolCalls) {
-        dispatch({type: "addTab", payload: call.tab});
-        if (call.blueprint) {
-          dispatch({type: "addBlueprint", payload: call.blueprint});
-        }
-      }
+      // Tabs e blueprints já foram aplicados via onToolCall.
     } catch (error) {
       const message = mapErrorMessage(error);
       dispatch({type: "updateMessage", payload: {id: messageId, patch: {error: message}}});

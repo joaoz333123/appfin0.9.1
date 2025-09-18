@@ -6,7 +6,13 @@ import {
   type Chat,
   type Part,
 } from "@google/genai";
-import type {SendMessageRequest, SendMessageResult, RegisterToolCall, AppStateSnapshot} from "../types";
+import type {
+  SendMessageRequest,
+  SendMessageResult,
+  RegisterToolCall,
+  RegisterToolCallPayload,
+  AppStateSnapshot,
+} from "../types";
 import {normalizeToolCall} from "./dsl";
 
 const REGISTER_TOOL_NAME = "register_workspace_tool";
@@ -219,6 +225,27 @@ export class AppFinAI {
     } satisfies Part;
   }
 
+  private extractResponseText(
+    response: {text?: string | null; candidates?: Array<{content?: {parts?: Part[] | undefined}}>} | undefined,
+  ): string {
+    if (!response) {
+      return "";
+    }
+    let text = response.text ?? "";
+    if (!text && Array.isArray(response.candidates)) {
+      const assembled: string[] = [];
+      for (const candidate of response.candidates ?? []) {
+        for (const part of candidate.content?.parts ?? []) {
+          if (part && typeof part === "object" && "text" in part && part.text) {
+            assembled.push(part.text);
+          }
+        }
+      }
+      text = assembled.join("\n");
+    }
+    return text.trim();
+  }
+
   private extractToolCalls(raw: unknown): RegisterToolCall[] {
     if (!raw || typeof raw !== "object") {
       return [];
@@ -236,10 +263,15 @@ export class AppFinAI {
       if (name !== REGISTER_WORKSPACE_TOOL.name) {
         continue;
       }
+      const id = (call as {id?: unknown}).id;
+      if (typeof id !== "string" || id.trim().length === 0) {
+        console.warn("AppFin: ignorando functionCall sem id valido", call);
+        continue;
+      }
       const args = (call as {args?: unknown}).args;
       const normalized = normalizeToolCall(args);
       if (normalized) {
-        results.push(normalized);
+        results.push({id, ...(normalized as RegisterToolCallPayload)});
       }
     }
     return results;
@@ -267,25 +299,55 @@ export class AppFinAI {
       parts.push(part);
     }
 
-    const response = await chat.sendMessage({message: parts});
+    let response = await chat.sendMessage({message: parts});
 
-    let text = response.text ?? "";
-    if (!text && response.candidates?.length) {
-      const assembled: string[] = [];
-      for (const candidate of response.candidates ?? []) {
-        for (const part of candidate.content?.parts ?? []) {
-          if (part && typeof part === "object" && "text" in part && part.text) {
-            assembled.push(part.text);
-          }
-        }
-      }
-      text = assembled.join("\n").trim();
+    let text = this.extractResponseText(response);
+    const collected: RegisterToolCall[] = [];
+    const handler = params.onToolCall;
+
+    const pending = this.extractToolCalls(response);
+    if (!handler || pending.length === 0) {
+      return {
+        text,
+        toolCalls: pending,
+      };
     }
 
-    const toolCalls = this.extractToolCalls(response);
+    while (pending.length > 0) {
+      const call = pending.shift()!;
+      collected.push(call);
+      const handlerResult = await handler(call);
+      const rawPayload = handlerResult?.response;
+      const payload =
+        rawPayload && typeof rawPayload === "object"
+          ? (rawPayload as Record<string, unknown>)
+          : rawPayload === undefined
+            ? {}
+            : {result: rawPayload};
+      response = await chat.sendMessage({
+        message: [
+          {
+            functionResponse: {
+              name: REGISTER_WORKSPACE_TOOL.name,
+              id: call.id,
+              response: payload,
+            },
+          },
+        ],
+      });
+      const nextText = this.extractResponseText(response);
+      if (nextText) {
+        text = nextText;
+      }
+      const nextCalls = this.extractToolCalls(response);
+      if (nextCalls.length > 0) {
+        pending.push(...nextCalls);
+      }
+    }
+
     return {
       text,
-      toolCalls,
+      toolCalls: collected,
     };
   }
 }
