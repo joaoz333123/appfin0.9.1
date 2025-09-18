@@ -117,19 +117,32 @@ export type AppStateAction =
   | {type: "setActiveTab"; payload?: string}
   | {type: "addBlueprint"; payload: ToolBlueprint};
 
+export interface RegisterToolCallPayload {
+  tab: WorkspaceTab;
+  blueprint?: ToolBlueprint;
+}
+
+export interface RegisterToolCall extends RegisterToolCallPayload {
+  id: string;
+}
+
+export interface ToolCallHandlerResult {
+  response: unknown;
+}
+
+export type ToolCallHandler = (call: RegisterToolCall) =>
+  | ToolCallHandlerResult
+  | Promise<ToolCallHandlerResult>;
+
 export interface SendMessageRequest {
   text: string;
   files: Array<{file: File; attachmentId: string}>;
   state: AppStateSnapshot;
   onUploadState?: (input: {attachmentId: string; status: ChatAttachment["status"]; uri?: string; error?: string;}) => void;
+  onToolCall?: ToolCallHandler;
 }
 
 export interface SendMessageResult {
   text: string;
   toolCalls: RegisterToolCall[];
-}
-
-export interface RegisterToolCall {
-  tab: WorkspaceTab;
-  blueprint?: ToolBlueprint;
 }
