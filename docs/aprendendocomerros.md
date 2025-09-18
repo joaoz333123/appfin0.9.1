@@ -82,3 +82,4 @@
 - tentativa-1: `npm run build` -> TS2353 ao enviar role em PartListUnion (NOK)
 - tentativa-2: ajustar payload `message` para array -> TS2322 response null/obj (NOK)
 - tentativa-3: normalizar payload para Record<string, unknown> -> build ok (OK)
+
