@@ -30,7 +30,8 @@ A aplicacao utiliza Vite; acesse `http://localhost:5173`.
 
 ## Diagnóstico em tempo real
 - `src/lib/logStream.ts` intercepta `fetch`, `XMLHttpRequest` e `console`. Os eventos ficam disponiveis em `window.AppFinLogStream` e sao disparados como `CustomEvent("appfin:log")`.
-- Para espelhar os eventos no terminal, execute `npm run log:relay` (escuta em `http://127.0.0.1:4399`).
-- Rode o app apontando o relay: `VITE_APPFIN_LOG_RELAY_URL=http://127.0.0.1:4399 npm run dev`.
+- Para espelhar os eventos no terminal, aponte o app para qualquer endpoint compatível com o payload de `window.AppFinLogStream`
+  usando a variável `VITE_APPFIN_LOG_RELAY_URL`.
 - Tambem e possivel usar o console do navegador: `window.AppFinLogStream.subscribe((entry) => console.log(entry))` ou `window.AppFinLogStream.getBuffer()` para recuperar o historico recente.
-- O relay expoe SSE em `GET /events`; por exemplo `curl http://127.0.0.1:4399/events` mostra os eventos ao vivo.
+- Serviços de relay compatíveis costumam expor SSE em rotas como `/events`; consulte a documentação do relay em uso para
+  inspecionar os eventos ao vivo (ex.: `curl <relay>/events`).
