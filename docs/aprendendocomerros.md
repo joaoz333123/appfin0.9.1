@@ -64,9 +64,4 @@
 - tentativa-4: reinstalar `@google/genai` publicado + adicionar `@types/node` e `types` nos tsconfig -> `npm run lint` e `npm run build` passam (OK)
 - next: monitorar upgrades do SDK e avisos de tipagem em novos builds
 
-## 2025-09-18 – build falhou sem `@types/node` instalado
-- tentativa-1: `npm run build` após limpar node_modules -> TS2688 (types "node" ausentes) (NOK)
-- tentativa-2: `npm install` -> dependências reinstaladas (NOK)
-- tentativa-3: `npm run build` -> build completa após reinstalação (OK)
-- next: lembrar de rodar `npm install` ao trocar de ambiente/branch
 
