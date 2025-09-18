@@ -64,3 +64,4 @@
 - tentativa-4: reinstalar `@google/genai` publicado + adicionar `@types/node` e `types` nos tsconfig -> `npm run lint` e `npm run build` passam (OK)
 - next: monitorar upgrades do SDK e avisos de tipagem em novos builds
 
+
