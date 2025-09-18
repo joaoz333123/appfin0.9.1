@@ -57,3 +57,10 @@
 - tentativa-1: usar formato bash `VITE_APPFIN_LOG_RELAY_URL=... npm run dev` -> PowerShell nao reconhece (NOK)
 - tentativa-2: `$env:VITE_APPFIN_LOG_RELAY_URL = ...` seguido de `npm run dev` -> Vite ativo com variável (OK)
 
+## 2025-09-18 – @google/genai ausente em dev/build
+- tentativa-1: `npm run dev -- --host 0.0.0.0 --clearScreen false` -> Vite acusa `Failed to resolve import "@google/genai"` (NOK)
+- tentativa-2: `npm run build` -> TS2307 para `@google/genai` e falta de tipos Node (NOK)
+- tentativa-3: `npm run build` após remover script de log relay -> mesmos erros `@google/genai` e tipos Node (NOK)
+- tentativa-4: reinstalar `@google/genai` publicado + adicionar `@types/node` e `types` nos tsconfig -> `npm run lint` e `npm run build` passam (OK)
+- next: monitorar upgrades do SDK e avisos de tipagem em novos builds
+
