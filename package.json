@@ -11,7 +11,7 @@
     "log:relay": "node scripts/log-relay.mjs"
   },
   "dependencies": {
-    "@google/genai": "file:../..",
+    "@google/genai": "^1.20.0",
     "clsx": "^2.1.1",
     "echarts": "^5.5.0",
     "echarts-for-react": "^3.0.2",
