@@ -1,0 +1,59 @@
+# Aprendendo com Erros
+
+## 2025-09-17 – toolcall sem texto / warnings "non-text parts"
+- tentativa-1: ChatPanel regex mensagem -> reduziu abas; texto incompleto (NOK)
+- tentativa-2: ai.sendMessage concat primeiro candidate -> warning persiste (NOK)
+- tentativa-3: ai.sendMessage concat todos candidates.parts + fallback resumo(toolcall) -> texto ok; warning só em vazio real (OK)
+- next: implementar functionResponse para eliminar heurística
+
+## 2025-09-17 – erro 503 mensagem crua
+- tentativa-1: catch genérico Error.message -> texto em inglês (NOK)
+- tentativa-2: usar ApiError + ERROR_LABELS -> msg amigável 503 (OK)
+- next: adicionar rótulos 401/429
+
+## 2025-09-17 – scroll colunas acompanha chat
+- tentativa-1: ajustar apenas padding -> sem efeito (NOK)
+- tentativa-2: grid height calc + overflow-y individual -> scroll independente (OK)
+- next: validar comportamento em viewport <1024px
+
+## 2025-09-17 – comandos bash indisponiveis
+- tentativa-1: usar sed via bash -lc -> PowerShell acusa sed nao reconhecido (NOK)
+- tentativa-2: usar which via bash -lc -> PowerShell acusa which nao reconhecido (NOK)
+- tentativa-3: usar python com heredoc para append -> PowerShell ParserError missing file specification (NOK)
+- tentativa-4: usar python -c para replace -> PowerShell ParserError missing argument (NOK)
+- tentativa-5: substituir por Add-Content no PowerShell -> leitura ok (OK)
+
+
+## 2025-09-18 – atualizar package.json programaticamente
+- tentativa-1: ConvertFrom-Json + scripts.Add -> PSCustomObject sem Add (NOK)
+- tentativa-2: node -e com aspas escapadas -> SyntaxError quoting (NOK)
+- tentativa-3: python -c inline -> PowerShell ParserError (NOK)
+- tentativa-4: reescrever arquivo completo via Set-Content -> novo script incluso (OK)
+
+## 2025-09-18 – append README com Add-Content
+- tentativa-1: Add-Content array multiline -> ParserError (NOK)
+- tentativa-2: Set-Content concatenando string bruta -> ParserError (NOK)
+- tentativa-3: reescrever README completo com bloco unico -> conteudo aplicado (OK)
+
+## 2025-09-18 – npm run lint sem glob no Windows
+- tentativa-1: `npm run lint` -> ESLint nao encontra arquivos por conta de aspas simples (NOK)
+- tentativa-2: `npx eslint "**/*.ts"` -> comando valido em PS (OK)
+
+## 2025-09-18 – lint acusando variavel sem uso
+- tentativa-1: catch (error) em safeArgs -> regra @typescript-eslint/no-unused-vars (NOK)
+- tentativa-2: catch (_error) -> regra ainda acusa sublinhado (NOK)
+- tentativa-3: catch sem parametro -> lint passa (OK)
+
+## 2025-09-18 – lint appfin com eslint-disable sobrando
+- tentativa-1: `npm run lint` no app -> warning "Unused eslint-disable" (NOK)
+- tentativa-2: remover comentario `/* eslint-disable no-console */` -> lint sem avisos (OK)
+
+## 2025-09-18 – build appfin interrompido por tipos XHR
+- tentativa-1: `npm run build` -> TS2345 (BodyInit nao compativel com XMLHttpRequest) (NOK)
+- tentativa-2: replace regex do tipo -> corrompeu logStream.ts com strings duplicadas (NOK)
+- tentativa-3: reescrever modulo manualmente com assinatura correta -> build concluido (OK)
+
+## 2025-09-18 – definir variável VITE_APPFIN_LOG_RELAY_URL
+- tentativa-1: usar formato bash `VITE_APPFIN_LOG_RELAY_URL=... npm run dev` -> PowerShell nao reconhece (NOK)
+- tentativa-2: `$env:VITE_APPFIN_LOG_RELAY_URL = ...` seguido de `npm run dev` -> Vite ativo com variável (OK)
+
