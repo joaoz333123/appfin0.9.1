@@ -3,12 +3,12 @@
 Lista de incrementos priorizados para evoluir o AppFin dentro do repositorio `js-genai`. Cada item referencia os artefatos criados (`docs/appfin/formulario-appfin.md`, `docs/appfin/arquitetura.md`) e as amostras oficiais do SDK.
 
 ## Fase 0 - Preparacao
-1. Revisar dependencias do repo e garantir acesso ao SDK (`README.md`).
+1. Revisar dependencias do repo e garantir acesso ao SDK (`docs/reference/js-genai-readme.md`).
 2. Validar variaveis de ambiente (GEMINI_API_KEY, GOOGLE_GENAI_USE_VERTEXAI) para uso local.
 3. Definir diretoria de trabalho para o app (ex.: `web/appfin/`).
 
 ## Fase 1 - Fundacoes do Chat
-1. Criar wrapper de inicializacao `GoogleGenAI` seguindo `README.md:53-99`.
+1. Criar wrapper de inicializacao `GoogleGenAI` seguindo `docs/reference/js-genai-readme.md:53-99`.
 2. Implementar modulo `chatService` inspirado em `sdk-samples/chats.ts:6-109`.
 3. Registrar middleware que roteia mensagens para os pipelines descritos na arquitetura (`docs/appfin/arquitetura.md:26-55`).
 

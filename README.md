@@ -1,10 +1,10 @@
 # AppFin Web Workspace
 
-Aplicacao de referencia construida sobre o SDK oficial (`README.md:53-99`, `codegen_instructions.md:44-80`) para testar o fluxo do AppFin: chat corporativo, upload de arquivos, DSL de abas e blueprints de ferramentas.
+Aplicacao de referencia construida sobre o SDK oficial (`docs/reference/js-genai-readme.md:53-99`, `docs/reference/codegen_instructions.md`) para testar o fluxo do AppFin: chat corporativo, upload de arquivos, DSL de abas e blueprints de ferramentas.
 
 ## Requisitos
 - Node.js 20+
-- Chave do Gemini definida em `VITE_GEMINI_API_KEY` (consulte `README.md:70-99`)
+- Chave do Gemini definida em `VITE_GEMINI_API_KEY` (consulte `docs/reference/js-genai-readme.md:70-99`)
 
 ## Instalacao e execucao
 ```
@@ -20,12 +20,12 @@ A aplicacao utiliza Vite; acesse `http://localhost:5173`.
 - Painel de blueprints com dados de discovery conduzido pela IA
 
 ## Referencias importantes
-- Diretrizes do SDK: `codegen_instructions.md:44-80`
+- Diretrizes do SDK: `docs/reference/codegen_instructions.md`
 - Manual de arquitetura AppFin: `docs/appfin/arquitetura.md`
 - Backlog e visao funcional: `docs/appfin/backlog.md`, `docs/appfin/formulario-appfin.md`
 
 ## Observacoes
-- Esta implementacao e apenas para desenvolvimento: nao exponha chaves em producao (`README.md:87-101`).
+- Esta implementacao e apenas para desenvolvimento: nao exponha chaves em producao (`docs/reference/js-genai-readme.md:87-101`).
 - O estado e persistido no `localStorage` para manter abas e blueprints entre sessoes.
 
 ## Diagnóstico em tempo real
