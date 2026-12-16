@@ -1,37 +1,49 @@
-# AppFin Web Workspace
+# AppFin Web Workspace — Interface Analítica Gerada sob Demanda (Generative UI)
 
-Aplicacao de referencia construida sobre o SDK oficial (`docs/reference/js-genai-readme.md:53-99`, `docs/reference/codegen_instructions.md`) para testar o fluxo do AppFin: chat corporativo, upload de arquivos, DSL de abas e blueprints de ferramentas.
+> Protótipo funcional em React e TypeScript onde um assistente de IA monta dinamicamente abas, indicadores e gráficos interativos em Apache ECharts a partir das perguntas e arquivos enviados pelo usuário.
 
-## Requisitos
-- Node.js 20+
-- Chave do Gemini definida em `VITE_GEMINI_API_KEY` (consulte `docs/reference/js-genai-readme.md:70-99`)
+**Status:** `Funcional Local` *(protótipo de interface e arquitetura de ferramentas IA)*
 
-## Instalacao e execucao
-```
+---
+
+## O que você consegue fazer com esta ferramenta (Onde aplicar)
+
+Em vez de construir dezenas de telas fixas de BI para cada nova pergunta gerencial, este projeto demonstra o padrão de **Generative UI segura**: a IA não escreve código solto na tela, mas aciona uma especificação tipada que valida e renderiza gráficos reais. A mesma ideia pode ser acoplada a um backend corporativo para:
+
+- **Diretorias financeiras e de operações:** permitir que gestores perguntem em linguagem comum sobre desvios de orçamento, despesas por centro de custo ou consumo de energia e recebam gráficos interativos montados na hora.
+- **Análise rápida de extratos e relatórios de engenharia:** subir documentos e gerar instantaneamente painéis comparativos salvos em abas reutilizáveis (*blueprints*).
+- **Cockpits corporativos adaptáveis:** oferecer uma interface modular que cria novos widgets conforme a necessidade de cada área sem depender de um novo deploy de frontend.
+
+---
+
+## Principais Funcionalidades
+
+- **Chat corporativo com ferramentas estruturadas:** conversa conectada à API oficial do Google Gemini capaz de invocar widgets analíticos validados.
+- **Montagem dinâmica de gráficos e abas:** suporta múltiplos tipos de blocos analíticos (incluindo gráficos interativos Apache ECharts) persistidos no navegador.
+- **Upload de arquivos para contexto:** integração com envio de arquivos para análise direta no workspace.
+- **Telemetria em tempo real para diagnóstico:** captura interna de eventos de rede e console no navegador para depuração rápida do fluxo da IA.
+
+---
+
+## Arquitetura e Destaques Técnicos
+
+- **DSL tipada para segurança visual:** uma camada de validação (`dsl.ts`) normaliza e verifica cada esquema antes de instanciar qualquer aba ou gráfico via `register_workspace_tool`, evitando falhas de renderização provocadas por saídas inesperadas do modelo.
+- **Frontend limpo e moderno:** React 19, TypeScript, Vite e `@google/genai` sem dependências mortas de produção, com persistência leve de estado e observabilidade de chamadas de API.
+
+---
+
+## Como Executar (Resumo)
+
+```bash
 npm install
 npm run dev
 ```
-A aplicacao utiliza Vite; acesse `http://localhost:5173`.
 
-## Funcionalidades
-- Chat com historico usando `ai.chats.create` (`sdk-samples/chats.ts:6-109`)
-- Upload de arquivos via `ai.files.upload` (`sdk-samples/generate_content_with_file_upload.ts:6-69`)
-- Funcao `register_workspace_tool` para DSL de abas e widgets (`docs/appfin/arquitetura.md`)
-- Painel de blueprints com dados de discovery conduzido pela IA
+Configure sua chave de teste do Gemini na variável de ambiente de desenvolvimento (`VITE_GEMINI_API_KEY`) e abra `http://localhost:5173`.
 
-## Referencias importantes
-- Diretrizes do SDK: `docs/reference/codegen_instructions.md`
-- Manual de arquitetura AppFin: `docs/appfin/arquitetura.md`
-- Backlog e visao funcional: `docs/appfin/backlog.md`, `docs/appfin/formulario-appfin.md`
+---
 
-## Observacoes
-- Esta implementacao e apenas para desenvolvimento: nao exponha chaves em producao (`docs/reference/js-genai-readme.md:87-101`).
-- O estado e persistido no `localStorage` para manter abas e blueprints entre sessoes.
+## Limitações Conhecidas e Próximos Passos
 
-## Diagnóstico em tempo real
-- `src/lib/logStream.ts` intercepta `fetch`, `XMLHttpRequest` e `console`. Os eventos ficam disponiveis em `window.AppFinLogStream` e sao disparados como `CustomEvent("appfin:log")`.
-- Para espelhar os eventos no terminal, aponte o app para qualquer endpoint compatível com o payload de `window.AppFinLogStream`
-  usando a variável `VITE_APPFIN_LOG_RELAY_URL`.
-- Tambem e possivel usar o console do navegador: `window.AppFinLogStream.subscribe((entry) => console.log(entry))` ou `window.AppFinLogStream.getBuffer()` para recuperar o historico recente.
-- Serviços de relay compatíveis costumam expor SSE em rotas como `/events`; consulte a documentação do relay em uso para
-  inspecionar os eventos ao vivo (ex.: `curl <relay>/events`).
+- Esta versão roda 100% no navegador para validação rápida de UX e protocolo (não deve ser exposta publicamente sem mover a chave de API e a autenticação para um backend).
+- **Próximos passos:** conectar a um servidor autenticado, ajustar o modo de chamada de ferramentas para evitar chamadas forçadas em conversas puramente textuais e adicionar testes automatizados.
